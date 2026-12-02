@@ -1,0 +1,25 @@
+#BlueJ class context
+comment0.target=Usuario
+comment0.text=\r\n\ Write\ a\ description\ of\ class\ Usuario\ here.\r\n\ \r\n\ @author\ (your\ name)\ \r\n\ @version\ (a\ version\ number\ or\ a\ date)\r\n
+comment1.params=
+comment1.target=Usuario()
+comment1.text=\r\n\ Constructor\ for\ objects\ of\ class\ Usuario\r\n
+comment10.params=
+comment10.target=void\ participaEnUnSorteo()
+comment2.params=
+comment2.target=void\ publicar()
+comment3.params=
+comment3.target=void\ darMeGusta()
+comment4.params=
+comment4.target=void\ guardarPublicacion()
+comment5.params=
+comment5.target=void\ comentar()
+comment6.params=
+comment6.target=void\ seguir()
+comment7.params=
+comment7.target=void\ jugarReto()
+comment8.params=
+comment8.target=void\ canjearPuntos()
+comment9.params=
+comment9.target=void\ recibeNotificaciones()
+numComments=11

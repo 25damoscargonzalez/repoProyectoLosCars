@@ -1,0 +1,17 @@
+#BlueJ class context
+comment0.target=Publicacion
+comment1.params=
+comment1.target=Publicacion()
+comment2.params=
+comment2.target=void\ publicar()
+comment3.params=
+comment3.target=void\ darMeGusta()
+comment4.params=
+comment4.target=void\ quitarMeGusta()
+comment5.params=
+comment5.target=void\ comentar()
+comment6.params=
+comment6.target=void\ guardarPublicacion()
+comment7.params=
+comment7.target=void\ compartir()
+numComments=8
