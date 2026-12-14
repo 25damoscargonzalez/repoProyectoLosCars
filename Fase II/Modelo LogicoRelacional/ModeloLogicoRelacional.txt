@@ -1,0 +1,404 @@
+LOSCARS
+EQUIVALENTE LOGICO-RELACIONAL: INTENSIONES Y SENTENCIAS CREATE TABLE
+
+============================================================
+1. INTENSIONES DE LAS TABLAS
+============================================================
+
+Notación:
+- PK = clave primaria.
+- FK = clave foránea.
+- UNIQUE = valor único.
+- Cuando una tabla tiene una clave primaria compuesta, se indican todos sus atributos.
+
+1. USUARIO
+USUARIO (id_usuario [PK], nombre, email [UNIQUE], contrasena, puntos, fecha_registro, rol)
+
+2. MARCA
+MARCA (id_marca [PK], nombre [UNIQUE], pais_origen)
+
+3. MODELO
+MODELO (id_modelo [PK], nombre, anio_inicio_fab, anio_final_fab, carroceria, id_marca [FK])
+
+4. VEHICULO
+VEHICULO (id_vehiculo [PK], anio, id_usuario [FK], id_modelo [FK])
+
+5. DISENNO
+DISENNO (id_disenno [PK], nombre, fecha_creacion, tipo, licencia, id_usuario [FK], id_vehiculo [FK, UNIQUE], id_autor [FK])
+
+6. COMPONENTE
+COMPONENTE (id_componente [PK], nombre, tipo, codigo_hex, acabado, tipo_cristal, tintado, material, modelo_rueda, tamano, id_vehiculo [FK])
+
+7. PUBLICACION
+PUBLICACION (id_publicacion [PK], fecha_publicacion, descripcion, id_usuario [FK])
+
+8. COMENTARIO
+COMENTARIO (id_comentario [PK], fecha_envio, texto, id_publicacion [FK], id_usuario [FK])
+
+9. ME_GUSTA
+ME_GUSTA (id_usuario [PK, FK], id_publicacion [PK, FK])
+
+10. FAVORITO
+FAVORITO (id_usuario [PK, FK], id_publicacion [PK, FK])
+
+11. SEGUIMIENTO
+SEGUIMIENTO (id_seguidor [PK, FK], id_seguido [PK, FK])
+
+12. BLOQUEO
+BLOQUEO (id_bloqueador [PK, FK], id_bloqueado [PK, FK])
+
+13. CONVERSACION
+CONVERSACION (id_conversacion [PK], fecha_creacion, tipo)
+
+14. GRUPO
+GRUPO (id_conversacion [PK, FK], nombre, descripcion)
+
+15. CONVERSACION_USUARIO
+CONVERSACION_USUARIO (id_conversacion [PK, FK], id_usuario [PK, FK])
+
+16. MENSAJE
+MENSAJE (id_mensaje [PK], fecha_envio, texto, id_conversacion [FK], id_usuario [FK])
+
+17. PIEZA
+PIEZA (id_pieza [PK], nombre, referencias)
+
+18. TALLER
+TALLER (id_taller [PK], nombre, direccion)
+
+19. VENTA
+VENTA (id_venta [PK], precio, estado, tipo, id_vendedor [FK], id_comprador [FK], id_vehiculo [FK], id_pieza [FK])
+
+20. VALORACION
+VALORACION (id_valoracion [PK], puntuacion, comentario, tipo, id_autor [FK], id_venta [FK], id_taller [FK])
+
+21. MINIJUEGO
+MINIJUEGO (id_minijuego [PK], nombre, puntos_maximos)
+
+22. PARTIDA
+PARTIDA (id_partida [PK], fecha_partida, puntos_ganados, id_usuario [FK], id_minijuego [FK])
+
+23. RECOMPENSA
+RECOMPENSA (id_recompensa [PK], nombre_recompensa, coste_puntos, descripcion)
+
+24. SORTEO
+SORTEO (id_recompensa [PK, FK], fecha_sorteo)
+
+25. CANJE
+CANJE (id_canje [PK], fecha_canje, puntos_gastados, id_usuario [FK], id_recompensa [FK])
+
+26. PARTICIPACION
+PARTICIPACION (id_participacion [PK], fecha_participacion, id_usuario [FK], id_sorteo [FK])
+
+27. COMPETICION
+COMPETICION (id_competicion [PK], nombre_competicion, disciplina, tipo, id_organizador [FK])
+
+28. INSCRIPCION_COMPETICION
+INSCRIPCION_COMPETICION (id_usuario [PK, FK], id_competicion [PK, FK], fecha_inscripcion, posicion)
+
+29. RESULTADO
+RESULTADO (id_resultado [PK], posicion, id_competicion [FK])
+
+30. NOTICIA
+NOTICIA (id_noticia [PK], titulo, resumen, id_competicion [FK], id_administrador [FK])
+
+
+============================================================
+2. SENTENCIAS CREATE
+============================================================
+
+DROP DATABASE IF EXISTS loscars;
+CREATE DATABASE loscars;
+USE loscars;
+
+CREATE TABLE usuario (
+  id_usuario INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(50) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  contrasena VARCHAR(255) NOT NULL,
+  puntos INT NOT NULL DEFAULT 0,
+  fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  rol VARCHAR(10) NOT NULL DEFAULT 'USUARIO',        -- USUARIO / ADMIN
+  PRIMARY KEY (id_usuario)
+);
+
+CREATE TABLE marca (
+  id_marca INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(50) NOT NULL UNIQUE,
+  pais_origen VARCHAR(50),
+  PRIMARY KEY (id_marca)
+);
+
+CREATE TABLE modelo (
+  id_modelo INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  anio_inicio_fab INT,
+  anio_final_fab INT,
+  carroceria VARCHAR(40),
+  id_marca INT NOT NULL,
+  PRIMARY KEY (id_modelo),
+  FOREIGN KEY (id_marca) REFERENCES marca(id_marca)
+);
+
+CREATE TABLE vehiculo (
+  id_vehiculo INT NOT NULL AUTO_INCREMENT,
+  anio INT NOT NULL,
+  id_usuario INT NOT NULL,
+  id_modelo INT NOT NULL,
+  PRIMARY KEY (id_vehiculo),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_modelo) REFERENCES modelo(id_modelo)
+);
+
+CREATE TABLE disenno (
+  id_disenno INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  tipo VARCHAR(10) NOT NULL DEFAULT 'PERSONAL',      -- PERSONAL / TERCEROS
+  licencia VARCHAR(100),
+  id_usuario INT NOT NULL,
+  id_vehiculo INT NOT NULL UNIQUE,
+  id_autor INT,
+  PRIMARY KEY (id_disenno),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_vehiculo) REFERENCES vehiculo(id_vehiculo),
+  FOREIGN KEY (id_autor) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE componente (
+  id_componente INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  tipo VARCHAR(10) NOT NULL,                         -- COLOR / CRISTALES / TAPICERIA / RUEDAS
+  codigo_hex CHAR(7),
+  acabado VARCHAR(40),
+  tipo_cristal VARCHAR(40),
+  tintado BOOLEAN,
+  material VARCHAR(60),
+  modelo_rueda VARCHAR(60),
+  tamano INT,
+  id_vehiculo INT NOT NULL,
+  PRIMARY KEY (id_componente),
+  FOREIGN KEY (id_vehiculo) REFERENCES vehiculo(id_vehiculo)
+);
+
+CREATE TABLE publicacion (
+  id_publicacion INT NOT NULL AUTO_INCREMENT,
+  fecha_publicacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  descripcion TEXT,
+  id_usuario INT NOT NULL,
+  PRIMARY KEY (id_publicacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE comentario (
+  id_comentario INT NOT NULL AUTO_INCREMENT,
+  fecha_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  texto TEXT NOT NULL,
+  id_publicacion INT NOT NULL,
+  id_usuario INT NOT NULL,
+  PRIMARY KEY (id_comentario),
+  FOREIGN KEY (id_publicacion) REFERENCES publicacion(id_publicacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE me_gusta (
+  id_usuario INT NOT NULL,
+  id_publicacion INT NOT NULL,
+  PRIMARY KEY (id_usuario, id_publicacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_publicacion) REFERENCES publicacion(id_publicacion)
+);
+
+CREATE TABLE favorito (
+  id_usuario INT NOT NULL,
+  id_publicacion INT NOT NULL,
+  PRIMARY KEY (id_usuario, id_publicacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_publicacion) REFERENCES publicacion(id_publicacion)
+);
+
+CREATE TABLE seguimiento (
+  id_seguidor INT NOT NULL,
+  id_seguido INT NOT NULL,
+  PRIMARY KEY (id_seguidor, id_seguido),
+  FOREIGN KEY (id_seguidor) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_seguido) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE bloqueo (
+  id_bloqueador INT NOT NULL,
+  id_bloqueado INT NOT NULL,
+  PRIMARY KEY (id_bloqueador, id_bloqueado),
+  FOREIGN KEY (id_bloqueador) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_bloqueado) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE conversacion (
+  id_conversacion INT NOT NULL AUTO_INCREMENT,
+  fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  tipo VARCHAR(10) NOT NULL,                         -- PRIVADA / GRUPO
+  PRIMARY KEY (id_conversacion)
+);
+
+CREATE TABLE grupo (
+  id_conversacion INT NOT NULL,
+  nombre VARCHAR(80) NOT NULL,
+  descripcion VARCHAR(255),
+  PRIMARY KEY (id_conversacion),
+  FOREIGN KEY (id_conversacion) REFERENCES conversacion(id_conversacion)
+);
+
+CREATE TABLE conversacion_usuario (
+  id_conversacion INT NOT NULL,
+  id_usuario INT NOT NULL,
+  PRIMARY KEY (id_conversacion, id_usuario),
+  FOREIGN KEY (id_conversacion) REFERENCES conversacion(id_conversacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE mensaje (
+  id_mensaje INT NOT NULL AUTO_INCREMENT,
+  fecha_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  texto TEXT NOT NULL,
+  id_conversacion INT NOT NULL,
+  id_usuario INT NOT NULL,
+  PRIMARY KEY (id_mensaje),
+  FOREIGN KEY (id_conversacion) REFERENCES conversacion(id_conversacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE pieza (
+  id_pieza INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  referencias VARCHAR(80),
+  PRIMARY KEY (id_pieza)
+);
+
+CREATE TABLE taller (
+  id_taller INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  direccion VARCHAR(150),
+  PRIMARY KEY (id_taller)
+);
+
+CREATE TABLE venta (
+  id_venta INT NOT NULL AUTO_INCREMENT,
+  precio DECIMAL(10,2) NOT NULL,
+  estado VARCHAR(10) NOT NULL DEFAULT 'EN_VENTA',    -- EN_VENTA / VENDIDO / CANCELADA
+  tipo VARCHAR(10) NOT NULL,                         -- VEHICULO / PIEZA
+  id_vendedor INT NOT NULL,
+  id_comprador INT,
+  id_vehiculo INT,
+  id_pieza INT,
+  PRIMARY KEY (id_venta),
+  FOREIGN KEY (id_vendedor) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_comprador) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_vehiculo) REFERENCES vehiculo(id_vehiculo),
+  FOREIGN KEY (id_pieza) REFERENCES pieza(id_pieza)
+);
+
+CREATE TABLE valoracion (
+  id_valoracion INT NOT NULL AUTO_INCREMENT,
+  puntuacion INT NOT NULL,
+  comentario TEXT,
+  tipo VARCHAR(10) NOT NULL,                         -- VENDEDOR / TALLER
+  id_autor INT,
+  id_venta INT,
+  id_taller INT,
+  PRIMARY KEY (id_valoracion),
+  FOREIGN KEY (id_autor) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_venta) REFERENCES venta(id_venta),
+  FOREIGN KEY (id_taller) REFERENCES taller(id_taller)
+);
+
+CREATE TABLE minijuego (
+  id_minijuego INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  puntos_maximos INT NOT NULL,
+  PRIMARY KEY (id_minijuego)
+);
+
+CREATE TABLE partida (
+  id_partida INT NOT NULL AUTO_INCREMENT,
+  fecha_partida DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  puntos_ganados INT NOT NULL DEFAULT 0,
+  id_usuario INT NOT NULL,
+  id_minijuego INT NOT NULL,
+  PRIMARY KEY (id_partida),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_minijuego) REFERENCES minijuego(id_minijuego)
+);
+
+CREATE TABLE recompensa (
+  id_recompensa INT NOT NULL AUTO_INCREMENT,
+  nombre_recompensa VARCHAR(80) NOT NULL,
+  coste_puntos INT NOT NULL,
+  descripcion VARCHAR(255),
+  PRIMARY KEY (id_recompensa)
+);
+
+CREATE TABLE sorteo (
+  id_recompensa INT NOT NULL,
+  fecha_sorteo DATE NOT NULL,
+  PRIMARY KEY (id_recompensa),
+  FOREIGN KEY (id_recompensa) REFERENCES recompensa(id_recompensa)
+);
+
+CREATE TABLE canje (
+  id_canje INT NOT NULL AUTO_INCREMENT,
+  fecha_canje DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  puntos_gastados INT NOT NULL,
+  id_usuario INT NOT NULL,
+  id_recompensa INT NOT NULL,
+  PRIMARY KEY (id_canje),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_recompensa) REFERENCES recompensa(id_recompensa)
+);
+
+CREATE TABLE participacion (
+  id_participacion INT NOT NULL AUTO_INCREMENT,
+  fecha_participacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_usuario INT NOT NULL,
+  id_sorteo INT NOT NULL,
+  PRIMARY KEY (id_participacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_sorteo) REFERENCES sorteo(id_recompensa)
+);
+
+CREATE TABLE competicion (
+  id_competicion INT NOT NULL AUTO_INCREMENT,
+  nombre_competicion VARCHAR(80) NOT NULL,
+  disciplina VARCHAR(50),
+  tipo VARCHAR(12) NOT NULL,                         -- PROFESIONAL / ORGANIZADA
+  id_organizador INT,
+  PRIMARY KEY (id_competicion),
+  FOREIGN KEY (id_organizador) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE inscripcion_competicion (
+  id_usuario INT NOT NULL,
+  id_competicion INT NOT NULL,
+  fecha_inscripcion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  posicion INT,
+  PRIMARY KEY (id_usuario, id_competicion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_competicion) REFERENCES competicion(id_competicion)
+);
+
+CREATE TABLE resultado (
+  id_resultado INT NOT NULL AUTO_INCREMENT,
+  posicion VARCHAR(20) NOT NULL,
+  id_competicion INT NOT NULL,
+  PRIMARY KEY (id_resultado),
+  FOREIGN KEY (id_competicion) REFERENCES competicion(id_competicion)
+);
+
+CREATE TABLE noticia (
+  id_noticia INT NOT NULL AUTO_INCREMENT,
+  titulo VARCHAR(150) NOT NULL,
+  resumen TEXT,
+  id_competicion INT NOT NULL,
+  id_administrador INT NOT NULL,
+  PRIMARY KEY (id_noticia),
+  FOREIGN KEY (id_competicion) REFERENCES competicion(id_competicion),
+  FOREIGN KEY (id_administrador) REFERENCES usuario(id_usuario)
+);
